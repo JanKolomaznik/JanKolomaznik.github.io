@@ -130,6 +130,7 @@ footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(-
             <a href="#dynavrex">DynaVREX</a>
             <a href="#ct">CT reconstruction</a>
             <a href="#edge">Edge CV</a>
+            <a href="#fusion">Image fusion</a>
             <a href="#phd">Ph.D.</a>
             <a href="#teaching">Teaching</a>
             <a href="#skills">Technologies</a>
@@ -278,6 +279,71 @@ footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(-
         device within a limited compute, memory and power budget, and keep working reliably across many deployed units.
         I work on the architecture and the hardware related parts of the pipeline.
     </p>
+</section>
+
+<section id="fusion" aria-labelledby="fusion-h">
+    <h2 id="fusion-h">is_fusion — GPU image-stack fusion: focus stacking and HDR</h2>
+    <p class="kicker">Personal project · C++20, CUDA, Qt · in active development</p>
+    <p>
+        A library and application that turn a stack of photographs of the same scene into one image: extended depth of
+        field from a focus series, or an HDR image from an exposure bracket. Processing is described as a typed graph of
+        steps (feature extraction, matching, robust transform estimation, alignment, fusion) that runs headless on a server
+        or in the Qt application, on the CPU or with CUDA, under one shared memory budget for algorithm buffers and
+        cached frames.
+    </p>
+    <figure class="feature">
+        <img src="img/isf-graph-hdr.png" width="1150" height="400" loading="lazy"
+             alt="Pipeline graph in the is_fusion editor: input stack, feature points, feature matching, transform estimation, stack alignment, patch-based HDR merge and outputs">
+        <figcaption>Patch-based HDR pipeline in the graph editor. Nodes are typed by the data they exchange; any merge
+            algorithm with the same ports can replace another.</figcaption>
+    </figure>
+    <ul class="points">
+        <li><strong>Registration:</strong> FAST/Harris features with oriented BRIEF descriptors, Hamming matching and
+            RANSAC affine estimation over a graph of neighbouring frames, so long focus series and brackets with large
+            exposure steps still register.</li>
+        <li><strong>Extended depth of field:</strong> per-pixel selection of the sharpest aligned observation from local
+            variance computed with summed-area tables, with validity masks so alignment borders cannot create false
+            detail.</li>
+        <li><strong>HDR deghosting:</strong> robust patch-based HDR reconstruction of dynamic scenes (Sen et al. 2012)
+            built on PatchMatch search and voting over multiscale pyramids from my <a href="#libraries">IANE</a> library.
+            Moving people and objects follow one reference exposure instead of producing ghosts. On a 6-exposure
+            1350 × 900 scene the reconstruction runs about 2.6× faster on a GTX 1080 Ti than on 12 CPU threads.</li>
+        <li><strong>Shared CPU/CUDA kernels:</strong> each algorithm is written once over IANE views and runs on either
+            backend, with tests comparing the two.</li>
+    </ul>
+
+    <h3 style="margin-top:1.5rem">Focus stacking: 152 microscope frames into one image</h3>
+    <div class="gallery">
+        <figure>
+            <img src="img/isf-edf-frame-first.jpg" width="720" height="540" loading="lazy"
+                 alt="One frame of a microscope focus series of a mite in amber, almost entirely out of focus">
+            <figcaption>Frame 1 of 152</figcaption>
+        </figure>
+        <figure>
+            <img src="img/isf-edf-frame-mid.jpg" width="720" height="540" loading="lazy"
+                 alt="A middle frame of the same focus series, with only the legs on one side in focus">
+            <figcaption>Frame 76, aligned</figcaption>
+        </figure>
+        <figure>
+            <img src="img/isf-edf-result.jpg" width="1200" height="900" loading="lazy"
+                 alt="Focus-stacked result showing the whole mite sharp, including legs and body texture">
+            <figcaption>Extended depth of field result (CUDA)</figcaption>
+        </figure>
+    </div>
+    <p class="small muted" style="margin-top:.6rem">
+        Fossil mite in Cretaceous Burmese amber, 60× objective, 2304 × 1728 px frames. Source images by
+        O. Joharchi, D. Vorontsov and D. E. Walter,
+        <a href="https://figshare.com/articles/dataset/Fossil_mesostigmatic_mite_Acari_Mesostigmata_Sejida_from_Cretaceous_Burmese_amber/14707077">CC BY 4.0</a>;
+        fused with is_fusion.
+    </p>
+
+    <!-- HDR deghosting slot: add a bracket you own (input exposures + is_fusion result)
+    <div class="gallery">
+        <figure><img src="img/isf-hdr-under.jpg" alt=""><figcaption>Short exposure</figcaption></figure>
+        <figure><img src="img/isf-hdr-over.jpg" alt=""><figcaption>Long exposure</figcaption></figure>
+        <figure><img src="img/isf-hdr-result.jpg" alt=""><figcaption>Patch-based HDR, tone mapped, no ghosts</figcaption></figure>
+    </div>
+    -->
 </section>
 
 <section id="phd" aria-labelledby="phd-h">
@@ -575,7 +641,7 @@ footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(-
         <dd>Czech (native), English (professional working proficiency), Spanish (elementary)</dd>
         <dt>Photography</dt>
         <dd>General and macro photography; I like the computational side, such as focus stacking and HDR, and
-            write my own image fusion software for it.</dd>
+            write my own image fusion software for it (<a href="#fusion">is_fusion</a>).</dd>
         <dt>Making</dt>
         <dd>Woodworking, metalworking and bookbinding.</dd>
         <dt>Electronics</dt>
