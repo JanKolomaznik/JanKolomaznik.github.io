@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Jan Kolomazník — GPU computing &amp; image processing</title>
+<meta name="description" content="Jan Kolomazník, Ph.D. — CUDA and GPU computing, volume rendering, tomographic reconstruction, medical and 3D imaging, C++.">
+<style>
+:root {
+    --text: #1d2125;
+    --muted: #5b6570;
+    --line: #e2e5e9;
+    --bg: #ffffff;
+    --soft: #f5f7f9;
+    --accent: #0f6c74;
+    --max: 56rem;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text: #e4e7ea;
+        --muted: #9aa4ae;
+        --line: #2c3238;
+        --bg: #15181b;
+        --soft: #1c2024;
+        --accent: #5cc3ca;
+    }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+    margin: 0;
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+}
+a { color: var(--accent); text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
+
+header.top {
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 2;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(6px);
+}
+header.top .wrap { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; align-items: baseline; padding-block: .6rem; }
+header.top .name { font-weight: 600; margin-right: auto; color: var(--text); text-decoration: none; }
+header.top nav { display: flex; flex-wrap: wrap; gap: .1rem 1rem; font-size: .9rem; }
+header.top nav a { color: var(--muted); text-decoration: none; }
+header.top nav a:hover { color: var(--accent); }
+@media (max-width: 640px) {
+    header.top { position: static; }
+    section { scroll-margin-top: 0; }
+}
+
+.hero { padding: 3.5rem 0 2rem; }
+.hero h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.15; margin: 0 0 .4rem; letter-spacing: -.01em; }
+.hero .role { color: var(--muted); font-size: 1.1rem; margin: 0 0 1.5rem; }
+.hero p { max-width: 44rem; }
+.links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; padding: 0; list-style: none; }
+.links a {
+    display: inline-block; padding: .3rem .8rem; border: 1px solid var(--line);
+    border-radius: 999px; font-size: .9rem; text-decoration: none; background: var(--soft);
+}
+.links a:hover { border-color: var(--accent); }
+
+section { padding: 2.25rem 0; border-top: 1px solid var(--line); scroll-margin-top: 3.5rem; }
+h2 { font-size: 1.4rem; margin: 0 0 .35rem; letter-spacing: -.005em; }
+.kicker { color: var(--muted); margin: 0 0 1.1rem; }
+h3 { font-size: 1.05rem; margin: 0; }
+p { margin: 0 0 1rem; }
+.muted { color: var(--muted); }
+.small { font-size: .9rem; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .6rem; margin: 1.1rem 0; padding: 0; list-style: none; }
+.facts li { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: .65rem .8rem; font-size: .88rem; color: var(--muted); line-height: 1.35; }
+.facts strong { display: block; color: var(--text); font-size: 1.15rem; margin-bottom: .15rem; }
+
+ul.points { margin: 0 0 1rem; padding-left: 1.2rem; }
+ul.points li { margin-bottom: .35rem; }
+
+.tags { display: grid; grid-template-columns: 11rem 1fr; gap: .6rem 1.25rem; margin: 0; }
+.tags dt { font-weight: 600; }
+.tags dd { margin: 0; }
+@media (max-width: 560px) {
+    .tags { grid-template-columns: 1fr; gap: .1rem; }
+    .tags dd { margin-bottom: .7rem; }
+}
+
+.entry { margin-bottom: 1.6rem; }
+.entry:last-child { margin-bottom: 0; }
+.entry-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; align-items: baseline; }
+.entry-head .when { color: var(--muted); font-size: .9rem; white-space: nowrap; }
+.entry .where { color: var(--muted); margin: 0 0 .4rem; }
+.entry ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.entry li { margin-bottom: .25rem; }
+
+.project { margin-top: 2rem; }
+.project h3 { margin-bottom: .35rem; }
+
+figure { margin: 0; }
+figcaption { font-size: .82rem; color: var(--muted); margin-top: .3rem; line-height: 1.4; }
+.feature img { width: 100%; height: auto; display: block; border-radius: 8px; background: #000; }
+.feature { margin: 1.25rem 0; }
+.gallery { display: grid; gap: .6rem; margin: .9rem 0 0; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.gallery.two { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.gallery img {
+    width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; display: block;
+    border-radius: 6px; background: #000;
+}
+.gallery.contain img { object-fit: contain; background: #fff; border: 1px solid var(--line); }
+.gallery.wide img { aspect-ratio: 16 / 10; }
+.gallery.tall img { aspect-ratio: 1 / 1; }
+
+ol.pubs { padding-left: 1.4rem; margin: 0; }
+ol.pubs li { margin-bottom: 1rem; padding-left: .2rem; }
+.pub-title { font-weight: 600; }
+.pub-meta { display: block; color: var(--muted); font-size: .92rem; }
+
+footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+
+<header class="top">
+    <div class="wrap">
+        <a class="name" href="#">Jan Kolomazník</a>
+        <nav aria-label="Sections">
+            <a href="#dynavrex">DynaVREX</a>
+            <a href="#ct">CT reconstruction</a>
+            <a href="#edge">Edge CV</a>
+            <a href="#phd">Ph.D.</a>
+            <a href="#teaching">Teaching</a>
+            <a href="#skills">Technologies</a>
+            <a href="#experience">Experience</a>
+            <a href="#publications">Publications</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </div>
+</header>
+
+<main class="wrap">
+
+<div class="hero">
+    <h1>Jan Kolomazník, Ph.D.</h1>
+    <p class="role">CUDA &amp; GPU computing · volume rendering · tomographic reconstruction · C++</p>
+    <p>
+        I design and implement massively parallel algorithms for large 3D image data: GPU tomographic
+        reconstruction distributed over multiple machines, computer vision pipelines on fleets of NVIDIA Jetson
+        edge devices, out-of-core volume rendering, and GPU segmentation and filtering of medical volumes. I have been writing CUDA since my Ph.D. and lead a development team
+        doing research-intensive computer vision and image processing.
+    </p>
+    <p>
+        I work mostly in modern C++ and CUDA (plus Vulkan and OpenGL for rendering, Python for tooling), and I teach
+        real-time GPU graphics and GPGPU at Charles University in Prague (<a href="#teaching">course NPGR019</a>).
+    </p>
+    <ul class="links">
+        <li><a href="https://github.com/JanKolomaznik">GitHub</a></li>
+        <li><a href="https://orcid.org/0000-0001-8058-8147">ORCID</a></li>
+        <li><a href="https://dblp.org/search?q=Jan+Kolomazn%C3%ADk">dblp</a></li>
+        <li><a href="https://dspace.cuni.cz/handle/20.500.11956/104406">Ph.D. thesis</a></li>
+        <li><a href="#contact">E-mail</a></li>
+    </ul>
+</div>
+
+<section id="dynavrex" aria-labelledby="dynavrex-h">
+    <h2 id="dynavrex-h">DynaVREX — rendering volumes larger than RAM and GPU memory</h2>
+    <p class="kicker">Current personal project · C++20, Vulkan compute, GLSL · in active development</p>
+
+    <figure class="feature">
+        <img src="img/dvx-ant-overview.jpg" width="1280" height="800"
+             alt="Lit volume rendering of a micro-CT scan of an ant, showing legs, thorax and segmented abdomen in fine detail">
+        <figcaption>Ant micro-CT, 1484 × 1557 × 2149 voxels (≈ 5 gigavoxels, ≈ 25 GB as a float32 brick tree),
+            rendered by DynaVREX with lighting and pre-integrated classification. GPU and RAM caches limited to 4 GiB each,
+            on a GTX 1080 Ti (11 GB) in a machine with 14 GB of RAM.</figcaption>
+    </figure>
+
+    <p>
+        DynaVREX is an embeddable out-of-core volume renderer. The dataset is stored as a multiresolution tree of
+        3D bricks and streamed from disk through bounded RAM and GPU caches, so the application chooses how much memory
+        to spend independently of the dataset size. The coarsest level is always resident; visible regions refine as finer
+        bricks arrive, and the raycaster samples the closest resident ancestor while a brick is still loading, so the image
+        never has holes.
+    </p>
+    <ul class="points">
+        <li><strong>GPU streaming and residency:</strong> page table and brick atlas on the GPU, view-driven loading
+            priorities, independent RAM and GPU budgets, and per-brick statistics that let the renderer skip branches the
+            transfer function makes fully transparent.</li>
+        <li><strong>Composable raycasting:</strong> Vulkan compute shaders are generated from a graph of reusable blocks
+            (sampling, classification, ray evaluation) described in JSON, with a Qt node editor. MIP, front-to-back
+            compositing, trilinear filtering, pre-integration and shading are presets over the same data pipeline.</li>
+        <li><strong>Measured optimization:</strong> a benchmark tool freezes brick residency and measures each shader
+            variant with GPU timestamps, reporting speedup, image difference and driver pipeline statistics, so each
+            optimization is checked for both speed and image equality.</li>
+        <li><strong>Engineering:</strong> Qt-free core library, RAII ownership of Vulkan resources, documented public API,
+            data transfers through my <a href="#libraries">IANE</a> library.</li>
+    </ul>
+
+    <h3 style="margin-top:1.5rem">From coarse coverage to full detail</h3>
+    <p class="small muted" style="margin:.25rem 0 0">The same view with growing GPU cache budgets. The renderer always
+        shows the whole volume and spends the available memory on the visible detail.</p>
+    <div class="gallery wide">
+        <figure>
+            <img src="img/dvx-budget-64.jpg" width="720" height="450" loading="lazy" alt="Ant rendered with a 64 MiB GPU cache: coarse, blurry shape">
+            <figcaption>64 MiB GPU cache</figcaption>
+        </figure>
+        <figure>
+            <img src="img/dvx-budget-256.jpg" width="720" height="450" loading="lazy" alt="Ant rendered with a 256 MiB GPU cache: legs and body segments become visible">
+            <figcaption>256 MiB</figcaption>
+        </figure>
+        <figure>
+            <img src="img/dvx-budget-1024.jpg" width="720" height="450" loading="lazy" alt="Ant rendered with a 1 GiB GPU cache: most structures sharp">
+            <figcaption>1 GiB</figcaption>
+        </figure>
+        <figure>
+            <img src="img/dvx-budget-4096.jpg" width="720" height="450" loading="lazy" alt="Ant rendered with a 4 GiB GPU cache: full detail">
+            <figcaption>4 GiB</figcaption>
+        </figure>
+    </div>
+
+    <div class="gallery two" style="margin-top:1rem">
+        <figure>
+            <img src="img/dvx-ant-close.jpg" width="1280" height="800" loading="lazy"
+                 alt="Perspective close-up of the ant rendered by DynaVREX">
+            <figcaption>Perspective close-up, finest level streamed for the visible region</figcaption>
+        </figure>
+        <figure>
+            <img src="img/dvx-ant-mip.jpg" width="1280" height="800" loading="lazy"
+                 alt="Maximum intensity projection of the ant micro-CT">
+            <figcaption>Maximum intensity projection over the same brick cache</figcaption>
+        </figure>
+    </div>
+
+    <!-- Video slot: uncomment after recording media/dynavrex.mp4
+    <figure class="feature">
+        <video controls muted playsinline preload="metadata" poster="img/dvx-ant-overview.jpg" style="width:100%;border-radius:8px;background:#000">
+            <source src="media/dynavrex.mp4" type="video/mp4">
+        </video>
+        <figcaption>Interactive session in the Qt preview: bricks stream in and refine while the camera moves.</figcaption>
+    </figure>
+    -->
+
+    <p class="small muted" style="margin-top:1rem">
+        DynaVREX is a ground-up Vulkan rewrite of the OpenGL volume renderer I built for the academic MedV4D project
+        (<a href="#phd">see below</a>).
+    </p>
+</section>
+
+<section id="ct" aria-labelledby="ct-h">
+    <h2 id="ct-h">Distributed GPU reconstruction for X-ray micro-CT</h2>
+    <p class="kicker">Eyen · 2014 – present · C++, CUDA, distributed computing</p>
+    <p>
+        Reconstructing a high-resolution micro-CT volume means running the same heavy computation over volumes and
+        projection sets far larger than the memory of one GPU or one machine. I have worked on this problem for most of my
+        time at Eyen: designing massively parallel CUDA implementations of the reconstruction steps and the distributed
+        processing that splits the work across several GPUs and compute nodes, from the algorithm down to memory
+        layout and data movement.
+    </p>
+    <ul class="facts">
+        <li><strong>186 gigavoxels</strong>dataset size in the published work (SPIE 2016)</li>
+        <li><strong>Multi-GPU, multi-node</strong>reconstruction split across GPUs and machines</li>
+        <li><strong>Order of magnitude</strong>typical speedup of the GPU implementations over CPU baselines</li>
+    </ul>
+    <p>
+        Part of this work was published together with the Australian National University and FEI as
+        <a href="https://doi.org/10.1117/12.2238258"><em>High cone-angle x-ray computed micro-tomography with 186 GigaVoxel
+        datasets</em></a> (Proc. SPIE 9967, 2016).
+    </p>
+</section>
+
+<section id="edge" aria-labelledby="edge-h">
+    <h2 id="edge-h">Computer vision on a fleet of NVIDIA Jetson devices</h2>
+    <p class="kicker">Eyen · current project · C++, CUDA, embedded Linux</p>
+    <p>
+        A computer vision pipeline that runs on a fleet of NVIDIA Jetson edge devices rather than in a data center.
+        The whole chain, from camera input through GPU image processing to AI inference and results, has to run on the
+        device within a limited compute, memory and power budget, and keep working reliably across many deployed units.
+        I work on the architecture and the hardware related parts of the pipeline.
+    </p>
+</section>
+
+<section id="phd" aria-labelledby="phd-h">
+    <h2 id="phd-h">Ph.D.: Interactive Processing of Volumetric Data</h2>
+    <p class="kicker">Charles University, Faculty of Mathematics and Physics · defended 2018 ·
+        <a href="https://dspace.cuni.cz/handle/20.500.11956/104406">thesis</a></p>
+    <p>
+        An interactive segmentation system for CT and MRI volumes in which every computationally expensive step runs on a
+        CUDA GPU, so the user can refine a segmentation and see the result almost immediately. This required redesigning
+        the algorithms for thousands of threads rather than porting them.
+    </p>
+    <ul class="points">
+        <li><strong>GPU minimal graph cut</strong> (push–relabel) built over watershed regions instead of voxels,
+            which shrinks the graph by orders of magnitude.</li>
+        <li><strong>Cellular automata as a formalism for GPU algorithms:</strong> asynchronous automata, global state and
+            cells with pointers that remove most global synchronization. The resulting parallel watershed transformation
+            is about <strong>100× faster than ITK</strong> and 4–5× faster than the previous GPU automaton.</li>
+        <li><strong>Denoising</strong> with non-local means and coherence-enhancing diffusion, close to
+            <strong>two orders of magnitude faster</strong> than CPU implementations.</li>
+        <li><strong>Size- and shape-oriented 2D transfer functions</strong> for direct volume rendering, which separate
+            structures such as vessels from surrounding tissue of the same density.</li>
+        <li>All of it built on <a href="#libraries">CUGIP</a>, my generic C++ library of CUDA image-processing
+            primitives (views, lazy expressions, meta-algorithms).</li>
+    </ul>
+
+    <div class="gallery contain tall">
+        <figure>
+            <img src="img/phd-kidney-source.jpg" width="619" height="720" loading="lazy"
+                 alt="Volume rendering of an abdominal CT with the kidney region highlighted">
+            <figcaption>Abdominal CT, input</figcaption>
+        </figure>
+        <figure>
+            <img src="img/phd-kidney-segmentation.jpg" width="370" height="720" loading="lazy"
+                 alt="The segmented kidney rendered in green">
+            <figcaption>Kidney segmented by the GPU graph cut</figcaption>
+        </figure>
+        <figure>
+            <img src="img/phd-nlm-input.jpg" width="665" height="720" loading="lazy" alt="Noisy CT slice">
+            <figcaption>Noisy CT slice</figcaption>
+        </figure>
+        <figure>
+            <img src="img/phd-nlm-output.jpg" width="665" height="720" loading="lazy" alt="The same slice after GPU non-local means denoising">
+            <figcaption>After GPU non-local means</figcaption>
+        </figure>
+    </div>
+    <div class="gallery contain" style="margin-top:.6rem">
+        <figure>
+            <img src="img/phd-watershed.jpg" width="720" height="505" loading="lazy" alt="CT slice divided into watershed regions outlined in red">
+            <figcaption>Watershed regions from the parallel cellular automaton</figcaption>
+        </figure>
+        <figure>
+            <img src="img/phd-angio-1d.jpg" width="720" height="532" loading="lazy" alt="Head angiography rendered with an ordinary 1D transfer function, vessels hidden among bone">
+            <figcaption>Angiography, 1D transfer function</figcaption>
+        </figure>
+        <figure>
+            <img src="img/phd-angio-shape.jpg" width="720" height="532" loading="lazy" alt="The same angiography rendered with a shape-oriented transfer function showing only the vessel tree">
+            <figcaption>Same data, shape-oriented transfer function</figcaption>
+        </figure>
+    </div>
+
+    <h3 style="margin-top:2rem">MedV4D volume renderer</h3>
+    <p style="margin-top:.35rem">
+        During the Ph.D. I also built the GPU volume renderer of MedV4D, an academic framework for medical volume data:
+        MIP, transfer-function compositing and isosurfaces.
+    </p>
+    <div class="gallery">
+        <figure>
+            <img src="img/medv4d-mip-angio.jpg" width="720" height="508" loading="lazy"
+                 alt="Maximum intensity projection of a head angiography showing brain vessels">
+            <figcaption>MIP, angiography</figcaption>
+        </figure>
+        <figure>
+            <img src="img/medv4d-1d-tf-skull.jpg" width="720" height="509" loading="lazy"
+                 alt="Semi-transparent volume rendering of a head CT with the skull visible inside soft tissue">
+            <figcaption>Compositing, head CT</figcaption>
+        </figure>
+        <figure>
+            <img src="img/medv4d-iso-surface1.jpg" width="720" height="624" loading="lazy"
+                 alt="Isosurface rendering of the spine and pelvis from an abdominal CT">
+            <figcaption>Isosurface, abdominal CT</figcaption>
+        </figure>
+        <figure>
+            <img src="img/medv4d-1d-tf-abdom.jpg" width="720" height="615" loading="lazy"
+                 alt="Color volume rendering of an abdominal CT showing organs, vessels and pelvis">
+            <figcaption>Color compositing, abdominal CT</figcaption>
+        </figure>
+    </div>
+</section>
+
+<section id="libraries" aria-labelledby="libraries-h">
+    <h2 id="libraries-h">GPU image-processing libraries</h2>
+    <p class="kicker">Open source · C++20 / CUDA</p>
+
+    <div class="project" style="margin-top:0">
+        <h3>IANE — Image Algebra for N-dimensional Evaluation</h3>
+        <p>
+            N-dimensional image algorithms with one call shape for CPU and CUDA. Algorithms take lightweight, strided views
+            and lazy expressions; the backend is inferred at compile time from the participating views, and mixing
+            incompatible backends is a compile error. Includes scan/reduce, integral images, morphology, Wiener and
+            Richardson–Lucy deconvolution, PatchMatch, CUDA texture images and transfers to Vulkan images.
+            <a href="https://github.com/JanKolomaznik/iane">Source on GitHub</a>.
+        </p>
+        <div class="gallery two">
+            <figure>
+                <img src="img/bee-blurred.jpg" width="720" height="605" loading="lazy" alt="Macro photo of a bee, artificially blurred">
+                <figcaption>Blurred input</figcaption>
+            </figure>
+            <figure>
+                <img src="img/bee-rl.jpg" width="720" height="605" loading="lazy"
+                     alt="The same bee photo restored by Richardson–Lucy deconvolution, with sharp wing veins and hairs">
+                <figcaption>Richardson–Lucy deconvolution (IANE example, CPU or CUDA)</figcaption>
+            </figure>
+        </div>
+    </div>
+
+    <div class="project">
+        <h3>CUGIP — CUDA Generic Image Processing</h3>
+        <p>
+            The library behind my Ph.D. work: image views, expression templates, meta-algorithms (copy, transform,
+            reduce, scan), cellular automata and GPU watershed and graph-cut segmentation.
+            <a href="https://github.com/JanKolomaznik/cugip">Source on GitHub</a>.
+        </p>
+    </div>
+</section>
+
+<section id="teaching" aria-labelledby="teaching-h">
+    <h2 id="teaching-h">Teaching: Realtime Graphics on GPU</h2>
+    <p class="kicker">Charles University, Faculty of Mathematics and Physics · NPGR019 · lecturer since 2021 ·
+        <a href="https://cgg.mff.cuni.cz/~kolomaznik/">course page</a></p>
+    <p>
+        I run the whole course: lectures, lab sessions, assignments and exams. The goal is that students leave
+        understanding how a GPU actually executes their work and can write renderers and compute code that use it well.
+        All lecture slides, lab sources and assignments are public.
+    </p>
+    <ul class="facts">
+        <li><strong>13 lectures</strong>from the GPU pipeline and math to ray tracing and GPGPU</li>
+        <li><strong>12 labs</strong>hands-on C++ / OpenGL tutorials, open source</li>
+        <li><strong>CUDA &amp; compute</strong>two GPGPU lectures, compute-shader and OpenCL labs</li>
+    </ul>
+    <dl class="tags">
+        <dt>Lectures</dt>
+        <dd>GPU pipeline and history, transformations and quaternions, textures, framebuffers and depth/stencil
+            techniques, shading effects, geometry generation on the GPU (geometry, tessellation and mesh shaders),
+            scientific visualization, speedup techniques and graphics APIs,
+            <a href="https://cgg.mff.cuni.cz/~kolomaznik/doc/10_gpgpu_1.pdf">GPGPU I</a> and
+            <a href="https://cgg.mff.cuni.cz/~kolomaznik/doc/11_gpgpu_2.pdf">GPGPU II</a> (CUDA programming model,
+            memory hierarchy, parallel reduction), real-time ray tracing, depth peeling and animation.</dd>
+        <dt>Labs</dt>
+        <dd>My <a href="https://github.com/JanKolomaznik/gl_tutorials">gl_tutorials</a> repository: resource
+            management and error handling, camera and scene setup, deferred shading and shadow mapping, tangent-space
+            materials and tessellation, procedural Perlin/simplex/Worley noise and GPU terrain, 3D textures and
+            volume raycasting (MIP), WebGL, compute shaders for prefix sum and convolution, OpenCL, L-systems.</dd>
+        <dt>Projects</dt>
+        <dd>Students implement two of: depth of field, cascaded shadow maps, decals, depth peeling, GPU particle
+            systems, volumetric visualization with transfer functions, and ray-cast implicit surfaces.</dd>
+    </dl>
+</section>
+
+<section id="skills" aria-labelledby="skills-h">
+    <h2 id="skills-h" style="margin-bottom:1.1rem">Technologies</h2>
+    <dl class="tags">
+        <dt>GPU</dt>
+        <dd>CUDA (kernels, memory hierarchy, streams and asynchronous transfers, profiling), multi-GPU,
+            Vulkan compute, OpenGL / GLSL</dd>
+        <dt>Parallel &amp; HPC</dt>
+        <dd>Distributed processing across compute nodes, parallel algorithm design, out-of-core data processing</dd>
+        <dt>Languages</dt>
+        <dd>C++ (C++20, templates and generic programming), C, Python; also C#, Java</dd>
+        <dt>Imaging</dt>
+        <dd>Tomographic reconstruction, volume rendering, segmentation, filtering and denoising, computer vision,
+            3D reconstruction, numerical algorithms</dd>
+        <dt>AI &amp; edge</dt>
+        <dd>AI/ML integration, on-device inference, NVIDIA Jetson, embedded Linux</dd>
+        <dt>Engineering</dt>
+        <dd>Software architecture, Linux, CMake, Git, Qt, R&amp;D and technical leadership</dd>
+    </dl>
+</section>
+
+<section id="experience" aria-labelledby="experience-h">
+    <h2 id="experience-h" style="margin-bottom:1.1rem">Experience</h2>
+
+    <div class="entry">
+        <div class="entry-head"><h3>Development Team Lead</h3><span class="when">2018 – present</span></div>
+        <p class="where">Eyen, Prague</p>
+        <ul>
+            <li>Lead a development team on research-intensive computer vision and image-processing projects,
+                covering architecture, implementation and deployment.</li>
+            <li>Reconstruction and analysis of large scientific image data, including X-ray micro-CT and electron
+                microscopy, with massively parallel GPU algorithms and distributed processing.</li>
+            <li>Computer vision pipeline with AI-based processing running on a fleet of NVIDIA Jetson edge devices
+                (<a href="#edge">see above</a>).</li>
+        </ul>
+    </div>
+
+    <div class="entry">
+        <div class="entry-head"><h3>Developer</h3><span class="when">2014 – 2017</span></div>
+        <p class="where">Eyen, Prague</p>
+        <ul>
+            <li>Micro-CT reconstruction software: massively parallel CUDA algorithms and high-performance,
+                distributed computing (<a href="#ct">see above</a>).</li>
+        </ul>
+    </div>
+
+    <div class="entry">
+        <div class="entry-head"><h3>Part-time Lecturer</h3><span class="when">2021 – present</span></div>
+        <p class="where">Charles University, Faculty of Mathematics and Physics</p>
+        <ul><li>Lecturer of Realtime Graphics on GPU (NPGR019): lectures, labs and assessment (see <a href="#teaching">Teaching</a>).</li></ul>
+    </div>
+
+    <div class="entry">
+        <div class="entry-head"><h3>Freelance Programmer</h3><span class="when">2010 – present</span></div>
+        <ul><li>Image processing and performance optimization.</li></ul>
+    </div>
+
+    <div class="entry">
+        <div class="entry-head"><h3>Programmer</h3><span class="when">2012 – 2013</span></div>
+        <p class="where">Salsita Software</p>
+    </div>
+
+    <div class="entry">
+        <div class="entry-head"><h3>Programmer</h3><span class="when">2010</span></div>
+        <p class="where">Laboratory Imaging</p>
+        <ul><li>Imaging software for Nikon optical microscopy systems.</li></ul>
+    </div>
+
+    <h2 style="margin:2.25rem 0 1.1rem">Education</h2>
+    <div class="entry">
+        <div class="entry-head"><h3>Ph.D., Software Systems (image processing)</h3><span class="when">2009 – 2018</span></div>
+        <p class="where">Charles University, Prague · supervisor RNDr. Josef Pelikán</p>
+    </div>
+    <div class="entry">
+        <div class="entry-head"><h3>RNDr.</h3><span class="when">2011</span></div>
+        <p class="where">Charles University, Prague</p>
+    </div>
+    <div class="entry">
+        <div class="entry-head"><h3>M.Sc., Computer Graphics and Image Processing</h3><span class="when">2007 – 2009</span></div>
+        <p class="where">Charles University, Prague</p>
+    </div>
+    <div class="entry">
+        <div class="entry-head"><h3>B.Sc., Computer Science</h3><span class="when">2004 – 2007</span></div>
+        <p class="where">Charles University, Prague</p>
+    </div>
+</section>
+
+<section id="publications" aria-labelledby="publications-h">
+    <h2 id="publications-h" style="margin-bottom:1.1rem">Publications</h2>
+    <ol class="pubs">
+        <li>
+            <span class="pub-title">High cone-angle x-ray computed micro-tomography with 186 GigaVoxel datasets</span>
+            <span class="pub-meta">G. R. Myers, S. J. Latham, A. M. Kingston, J. Kolomazník, V. Krajíček, T. Krupka,
+                T. K. Varslot, A. P. Sheppard</span>
+            <span class="pub-meta">Proc. SPIE 9967, Developments in X-Ray Tomography X, 99670U, 2016 ·
+                <a href="https://doi.org/10.1117/12.2238258">doi:10.1117/12.2238258</a></span>
+        </li>
+        <li>
+            <span class="pub-title">An Automatic Algorithm for Tracking Small Intestine in CT Enterography</span>
+            <span class="pub-meta">J. Horáček, M. Horák, J. Kolomazník, J. Pelikán</span>
+            <span class="pub-meta">DICTA 2015 (IEEE), pp. 1–8 ·
+                <a href="https://doi.org/10.1109/DICTA.2015.7371228">doi:10.1109/DICTA.2015.7371228</a></span>
+        </li>
+        <li>
+            <span class="pub-title">Low Level Statistical Models for Initialization of Interactive 2D/3D Segmentation Algorithms</span>
+            <span class="pub-meta">J. Kolomazník, J. Horáček, J. Pelikán</span>
+            <span class="pub-meta">VISAPP 2015, pp. 686–692 ·
+                <a href="https://doi.org/10.5220/0005361506860692">doi:10.5220/0005361506860692</a></span>
+        </li>
+        <li>
+            <span class="pub-title">Implementing Interactive 3D Segmentation on CUDA Using Graph-Cuts and Watershed Transformation</span>
+            <span class="pub-meta">WSCG 2012 Poster Papers, pp. 35–38 ·
+                <a href="https://hdl.handle.net/11025/763">hdl:11025/763</a></span>
+        </li>
+        <li>
+            <span class="pub-title">Denoising Volumetric Data on GPU</span>
+            <span class="pub-meta">J. Horáček, J. Kolomazník, J. Pelikán, M. Horák</span>
+            <span class="pub-meta">IMAGAPP 2011, pp. 143–146 ·
+                <a href="https://doi.org/10.5220/0003355001430146">doi:10.5220/0003355001430146</a></span>
+        </li>
+        <li>
+            <span class="pub-title">Fast Segmentation of Kidneys in CT Images</span>
+            <span class="pub-meta">WDS'10 Proceedings of Contributed Papers, Part I, pp. 70–75, Matfyzpress, 2010</span>
+        </li>
+    </ol>
+    <p class="small muted" style="margin-top:1rem">
+        Ph.D. thesis: <a href="https://dspace.cuni.cz/handle/20.500.11956/104406">Interactive Processing of Volumetric
+        Data</a>, Charles University, 2018 · Full lists:
+        <a href="https://orcid.org/0000-0001-8058-8147">ORCID 0000-0001-8058-8147</a> ·
+        <a href="https://dblp.org/search?q=Jan+Kolomazn%C3%ADk">dblp</a>
+    </p>
+</section>
+
+<section id="other" aria-labelledby="other-h">
+    <h2 id="other-h" style="margin-bottom:1.1rem">Other skills &amp; interests</h2>
+    <dl class="tags">
+        <dt>Languages</dt>
+        <dd>Czech (native), English (professional working proficiency), Spanish (elementary)</dd>
+        <dt>Photography</dt>
+        <dd>General and macro photography; I like the computational side, such as focus stacking and HDR, and
+            write my own image fusion software for it.</dd>
+        <dt>Making</dt>
+        <dd>Woodworking, metalworking and bookbinding.</dd>
+        <dt>Electronics</dt>
+        <dd>Building simple CNC machines and motion control, for example a motorized macro rail for focus stacking.</dd>
+    </dl>
+</section>
+
+<section id="contact" aria-labelledby="contact-h">
+    <h2 id="contact-h" style="margin-bottom:1.1rem">Contact</h2>
+    <p>E-mail: <a href="mailto:honza.kolomaznik@gmail.com">honza.kolomaznik@gmail.com</a></p>
+</section>
+
+</main>
+
+<footer>
+    <div class="wrap">
+        © Jan Kolomazník · Ant micro-CT: <em>Amblyopone australis</em>, specimen CASENT0753222 ·
+        Medical renderings from the MedV4D project and the author's Ph.D. thesis.
+    </div>
+</footer>
+
+</body>
+</html>
